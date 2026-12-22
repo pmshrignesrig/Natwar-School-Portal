@@ -582,6 +582,18 @@ const button=document.getElementById("saveNotice");
 button.disabled=true;
 
 try{
+if(editingNoticeId){
+await updateDoc(doc(db,"notices",editingNoticeId),{
+title,
+date,
+details,
+updatedAt:serverTimestamp()
+});
+
+editingNoticeId=null;
+button.textContent="Publish Notice";
+document.getElementById("noticeMessage").textContent="Notice updated successfully!";
+}else{
 await addDoc(collection(db,"notices"),{
 title,
 date,
@@ -590,6 +602,8 @@ createdAt:serverTimestamp()
 });
 
 document.getElementById("noticeMessage").textContent="Notice published successfully!";
+}
+
 document.getElementById("noticeForm").reset();
 await loadNotices();
 
