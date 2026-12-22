@@ -409,6 +409,10 @@ return (
 (data.section||"").toLowerCase().includes(sectionTerm)
 );
   });
+  if(filteredStudents.length===0){
+list.textContent="No matching students found.";
+return;
+}
 if(snapshot.empty){
 list.textContent="No student records found.";
 return;
