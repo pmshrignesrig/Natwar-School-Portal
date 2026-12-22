@@ -394,7 +394,18 @@ list.textContent="Loading students...";
 try{
 const snapshot=await getDocs(collection(db,"students"));
 list.innerHTML="";
+const searchTerm=document.getElementById("searchStudent").value.trim().toLowerCase();
+const classTerm=document.getElementById("filterClass").value.trim().toLowerCase();
+const sectionTerm=document.getElementById("filterSection").value.trim().toLowerCase();
 
+const filteredStudents=snapshot.docs.filter((item)=>{
+const data=item.data();
+
+return (data.name||"").toLowerCase().includes(searchTerm) &&
+(data.rollNumber||"").toLowerCase().includes(searchTerm) &&
+(data.studentClass||"").toLowerCase().includes(classTerm) &&
+(data.section||"").toLowerCase().includes(sectionTerm);
+});
 if(snapshot.empty){
 list.textContent="No student records found.";
 return;
