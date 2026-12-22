@@ -483,17 +483,17 @@ document.querySelectorAll("button[onclick]").forEach(button=>{
 button.onclick=()=>{
 const action=button.getAttribute("onclick");
 
-if(action==="logout()") logout();
-else if(action.startsWith("showSection(")){
+if(action==="logout()"){
+logout();
+}else if(action.startsWith("showSection(")){
 const id=action.match(/'([^']+)'/)[1];
 showSection(id);
 }else if(action==="hideSections()"){
-  else if(action==="loadStudents()"){
+hideSections();
+}else if(action==="loadStudents()"){
 loadStudents();
 }else if(action==="clearStudentFilters()"){
 clearStudentFilters();
-}
-hideSections();
 }
 };
 });
