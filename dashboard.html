@@ -406,14 +406,14 @@ return (
 (data.name||"").toLowerCase().includes(searchTerm) ||
 (data.rollNumber||"").toLowerCase().includes(searchTerm)) &&
 (data.studentClass||"").toLowerCase().includes(classTerm) &&
-(data.section||"").toLowerCase().includes(sectionTerm));
+(data.section||"").toLowerCase().includes(sectionTerm)
 );
 if(snapshot.empty){
 list.textContent="No student records found.";
 return;
 }
 
-filteredStudents.forEach((item)=>{{
+filteredStudents.forEach((item)=>{
 const data=item.data();
 const div=document.createElement("div");
 div.className="teacher";
