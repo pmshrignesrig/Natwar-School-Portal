@@ -1,0 +1,54 @@
+
+<!DOCTYPE html>
+<html lang="hi">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Natwar School Dashboard</title>
+<style>
+body{margin:0;font-family:Arial;background:#f1f5f9;color:#172554}
+header{background:#123b70;color:white;padding:22px;text-align:center}
+.container{max-width:900px;margin:25px auto;padding:15px}
+.card{background:white;padding:22px;margin:15px 0;border-radius:12px;box-shadow:0 2px 10px #0001}
+h2{color:#123b70}
+button{background:#123b70;color:white;border:0;padding:12px 20px;border-radius:7px;cursor:pointer}
+</style>
+</head>
+<body>
+<header>
+<h1>PM SHRI Government Natwar English School</h1>
+<p>Raigarh, Chhattisgarh</p>
+</header>
+<div class="container">
+<div class="card">
+<h2>School Dashboard</h2>
+<p id="welcome">Welcome to Natwar School Portal</p>
+</div>
+<div class="card">
+<h2>School Information</h2>
+<p>Welcome to the official school portal.</p>
+</div>
+<div class="card">
+<h2>Important Sections</h2>
+<ul>
+<li>Student Information</li>
+<li>Teacher Information</li>
+<li>School Notices</li>
+<li>Academic Activities</li>
+<li>Vocational Education</li>
+</ul>
+</div>
+<div class="card">
+<button onclick="logout()">Logout</button>
+</div>
+</div>
+<script>
+document.getElementById("welcome").textContent =
+"Welcome, " + (localStorage.getItem("schoolUser") || "User");
+function logout(){
+localStorage.removeItem("schoolUser");
+window.location.href="login.html";
+}
+</script>
+</body>
+</html>
