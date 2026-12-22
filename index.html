@@ -180,5 +180,76 @@ Raigarh, Chhattisgarh, India
 <p>Designed for Education and Excellence</p>
 </footer>
 
+<script type="module">
+import { initializeApp } from "https://www.gstatic.com/firebasejs/10.14.1/firebase-app.js";
+import {
+  getFirestore,
+  collection,
+  getDocs
+} from "https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore.js";
+
+const firebaseConfig = {
+  apiKey: "AIzaSyCxWeZBYDiyjiVYg_o4JPyeL_aVpEdl_Tc",
+  authDomain: "natwar-school-rig.firebaseapp.com",
+  projectId: "natwar-school-rig",
+  storageBucket: "natwar-school-rig.firebasestorage.app",
+  messagingSenderId: "297261717831",
+  appId: "1:261717831:web:b055f8beba86fd57ba9462",
+  measurementId: "G-TKRG74LLLC"
+};
+
+const app = initializeApp(firebaseConfig);
+const db = getFirestore(app);
+const noticeList = document.getElementById("publicNoticeList");
+
+async function showPublicNotices() {
+  try {
+    const snapshot = await getDocs(collection(db, "notices"));
+    const notices = [];
+
+    snapshot.forEach((doc) => {
+      notices.push(doc.data());
+    });
+
+    notices.sort((a, b) =>
+      String(b.date || "").localeCompare(String(a.date || ""))
+    );
+
+    noticeList.replaceChildren();
+
+    if (notices.length === 0) {
+      noticeList.textContent = "अभी कोई सूचना उपलब्ध नहीं है।";
+      return;
+    }
+
+    notices.forEach((notice) => {
+      const poster = document.createElement("article");
+      poster.className = "notice-poster";
+
+      const heading = document.createElement("h3");
+      heading.textContent = notice.title || "विद्यालय सूचना";
+
+      const date = document.createElement("p");
+      date.className = "notice-date";
+      date.textContent = notice.date || "";
+
+      const details = document.createElement("p");
+      details.className = "notice-details";
+      details.textContent = notice.details || "";
+
+      poster.append(heading, date, details);
+      noticeList.appendChild(poster);
+    });
+
+  } catch (error) {
+    console.error("Notice loading error:", error);
+    noticeList.textContent =
+      "सूचनाएँ लोड नहीं हो सकीं। कृपया बाद में पुनः प्रयास करें।";
+  }
+}
+
+showPublicNotices();
+</script>
+
 </body>
 </html>
