@@ -3,52 +3,130 @@
 <html lang="hi">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Natwar School Dashboard</title>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Natwar School Admin Dashboard</title>
 <style>
-body{margin:0;font-family:Arial;background:#f1f5f9;color:#172554}
+*{box-sizing:border-box}
+body{margin:0;font-family:Arial;background:#eef3f9;color:#19304d}
 header{background:#123b70;color:white;padding:22px;text-align:center}
-.container{max-width:900px;margin:25px auto;padding:15px}
-.card{background:white;padding:22px;margin:15px 0;border-radius:12px;box-shadow:0 2px 10px #0001}
+.container{max-width:1000px;margin:25px auto;padding:15px}
+.welcome,.card{background:white;padding:22px;margin-bottom:18px;border-radius:12px;box-shadow:0 3px 12px #0001}
 h2{color:#123b70}
-button{background:#123b70;color:white;border:0;padding:12px 20px;border-radius:7px;cursor:pointer}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:15px}
+button{background:#123b70;color:white;border:0;padding:12px 18px;border-radius:7px;cursor:pointer;margin:5px}
+button:hover{background:#245a99}
+input,select{width:100%;padding:12px;margin:7px 0;border:1px solid #ccd5e0;border-radius:7px}
+.notice{background:#fff4d6;padding:12px;border-radius:8px;color:#704d00}
 </style>
 </head>
 <body>
+
 <header>
 <h1>PM SHRI Government Natwar English School</h1>
 <p>Raigarh, Chhattisgarh</p>
+<h2 style="color:white">Admin Dashboard</h2>
 </header>
+
 <div class="container">
-<div class="card">
-<h2>School Dashboard</h2>
-<p id="welcome">Welcome to Natwar School Portal</p>
+
+<div class="welcome">
+<h2 id="welcome">Welcome Admin</h2>
+<p>School Management Portal</p>
 </div>
+
+<div class="grid">
+<div class="card">
+<h2>Teachers</h2>
+<p>Teacher records and information</p>
+<button onclick="showSection('teachers')">Manage Teachers</button>
+</div>
+
+<div class="card">
+<h2>Students</h2>
+<p>Student records and class details</p>
+<button onclick="showSection('students')">Manage Students</button>
+</div>
+
+<div class="card">
+<h2>Notices</h2>
+<p>School announcements</p>
+<button onclick="showSection('notices')">Manage Notices</button>
+</div>
+
 <div class="card">
 <h2>School Information</h2>
-<p>Welcome to the official school portal.</p>
+<p>Academic and school activities</p>
 </div>
-<div class="card">
-<h2>Important Sections</h2>
-<ul>
-<li>Student Information</li>
-<li>Teacher Information</li>
-<li>School Notices</li>
-<li>Academic Activities</li>
-<li>Vocational Education</li>
-</ul>
 </div>
+
+<div class="card" id="teachers" style="display:none">
+<h2>Teacher Management</h2>
+<div class="notice">यह अभी इंटरफेस है। रिकॉर्ड सेव करने की सुविधा Firebase से जोड़ने के बाद सक्रिय होगी।</div>
+<input placeholder="Teacher Name">
+<input placeholder="Email Address" type="email">
+<input placeholder="Subject">
+<button onclick="alert('Firebase connection के बाद यह सुविधा सक्रिय होगी।')">Add Teacher</button>
+<button onclick="hideSections()">Close</button>
+</div>
+
+<div class="card" id="students" style="display:none">
+<h2>Student Management</h2>
+<div class="notice">यह अभी इंटरफेस है। रिकॉर्ड सेव करने की सुविधा Firebase से जोड़ने के बाद सक्रिय होगी।</div>
+<input placeholder="Student Name">
+<input placeholder="Admission Number">
+<select>
+<option>Select Class</option>
+<option>Class 1</option>
+<option>Class 2</option>
+<option>Class 3</option>
+<option>Class 4</option>
+<option>Class 5</option>
+<option>Class 6</option>
+<option>Class 7</option>
+<option>Class 8</option>
+<option>Class 9</option>
+<option>Class 10</option>
+<option>Class 11</option>
+<option>Class 12</option>
+</select>
+<button onclick="alert('Firebase connection के बाद यह सुविधा सक्रिय होगी।')">Add Student</button>
+<button onclick="hideSections()">Close</button>
+</div>
+
+<div class="card" id="notices" style="display:none">
+<h2>Notice Management</h2>
+<textarea id="noticeText" placeholder="Write school notice" style="width:100%;height:100px;padding:12px"></textarea>
+<button onclick="alert('Firebase connection के बाद यह सुविधा सक्रिय होगी।')">Publish Notice</button>
+<button onclick="hideSections()">Close</button>
+</div>
+
 <div class="card">
 <button onclick="logout()">Logout</button>
 </div>
+
 </div>
+
 <script>
 document.getElementById("welcome").textContent =
-"Welcome, " + (localStorage.getItem("schoolUser") || "User");
+"Welcome, " + (localStorage.getItem("schoolUser") || "Admin");
+
+function showSection(id){
+hideSections();
+document.getElementById(id).style.display="block";
+document.getElementById(id).scrollIntoView({behavior:"smooth"});
+}
+
+function hideSections(){
+["teachers","students","notices"].forEach(id=>{
+document.getElementById(id).style.display="none";
+});
+}
+
 function logout(){
 localStorage.removeItem("schoolUser");
 window.location.href="login.html";
 }
 </script>
+
 </body>
 </html>
