@@ -81,7 +81,33 @@ input{width:100%;padding:12px;margin:7px 0;border:1px solid #ccd5e0;border-radiu
 
 <div class="card" id="students" style="display:none">
 <h2>Student Management</h2>
-<p>Student Management सुविधा अगले चरण में जोड़ी जाएगी।</p>
+
+<form id="studentForm">
+<label>Student Name</label>
+<input id="studentName" required placeholder="Student Name">
+
+<label>Class</label>
+<input id="studentClass" required placeholder="Class">
+
+<label>Section</label>
+<input id="studentSection" required placeholder="Section">
+
+<label>Roll Number</label>
+<input id="studentRoll" required placeholder="Roll Number">
+
+<label>Father / Mother Name</label>
+<input id="parentName" required placeholder="Parent Name">
+
+<label>Mobile Number</label>
+<input id="studentMobile" type="tel" required placeholder="Mobile Number">
+
+<button type="submit" id="saveStudent">Save Student</button>
+</form>
+
+<p id="studentMessage"></p>
+<h3>Student List</h3>
+<div id="studentList">Loading...</div>
+
 <button onclick="hideSections()">Close</button>
 </div>
 
