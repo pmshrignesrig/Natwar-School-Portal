@@ -212,6 +212,7 @@ function showSection(id){
 hideSections();
 document.getElementById(id).style.display="block";
 document.getElementById(id).scrollIntoView({behavior:"smooth"});
+  if(id==="notices"){loadNotices();}
 }
 
 function hideSections(){
