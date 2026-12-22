@@ -408,6 +408,7 @@ return (
 (data.studentClass||"").toLowerCase().includes(classTerm) &&
 (data.section||"").toLowerCase().includes(sectionTerm)
 );
+  });
 if(snapshot.empty){
 list.textContent="No student records found.";
 return;
