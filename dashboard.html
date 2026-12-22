@@ -121,7 +121,24 @@ input{width:100%;padding:12px;margin:7px 0;border:1px solid #ccd5e0;border-radiu
 
 <div class="card" id="notices" style="display:none">
 <h2>Notice Management</h2>
-<p>Notice Management सुविधा अगले चरण में जोड़ी जाएगी।</p>
+
+<form id="noticeForm">
+<label>Notice Title</label>
+<input id="noticeTitle" required placeholder="Enter notice title">
+
+<label>Notice Date</label>
+<input id="noticeDate" type="date" required>
+
+<label>Notice Details</label>
+<textarea id="noticeDetails" required placeholder="Enter notice details"></textarea>
+
+<button type="submit" id="saveNotice">Publish Notice</button>
+</form>
+
+<p id="noticeMessage"></p>
+<h3>Notice List</h3>
+<div id="noticeList">Loading...</div>
+
 <button onclick="hideSections()">Close</button>
 </div>
 
