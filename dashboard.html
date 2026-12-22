@@ -401,8 +401,10 @@ const sectionTerm=document.getElementById("filterSection").value.trim().toLowerC
 const filteredStudents=snapshot.docs.filter((item)=>{
 const data=item.data();
 
-return (data.name||"").toLowerCase().includes(searchTerm) &&
-(data.rollNumber||"").toLowerCase().includes(searchTerm) &&
+return (
+(searchTerm==="" ||
+(data.name||"").toLowerCase().includes(searchTerm) ||
+(data.rollNumber||"").toLowerCase().includes(searchTerm)) &&
 (data.studentClass||"").toLowerCase().includes(classTerm) &&
 (data.section||"").toLowerCase().includes(sectionTerm);
 });
@@ -411,7 +413,7 @@ list.textContent="No student records found.";
 return;
 }
 
-snapshot.forEach((item)=>{
+filteredStudents.forEach((item)=>{{
 const data=item.data();
 const div=document.createElement("div");
 div.className="teacher";
