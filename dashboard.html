@@ -406,8 +406,8 @@ return (
 (data.name||"").toLowerCase().includes(searchTerm) ||
 (data.rollNumber||"").toLowerCase().includes(searchTerm)) &&
 (data.studentClass||"").toLowerCase().includes(classTerm) &&
-(data.section||"").toLowerCase().includes(sectionTerm);
-});
+(data.section||"").toLowerCase().includes(sectionTerm));
+);
 if(snapshot.empty){
 list.textContent="No student records found.";
 return;
