@@ -488,6 +488,11 @@ else if(action.startsWith("showSection(")){
 const id=action.match(/'([^']+)'/)[1];
 showSection(id);
 }else if(action==="hideSections()"){
+  else if(action==="loadStudents()"){
+loadStudents();
+}else if(action==="clearStudentFilters()"){
+clearStudentFilters();
+}
 hideSections();
 }
 };
