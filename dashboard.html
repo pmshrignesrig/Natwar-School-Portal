@@ -495,6 +495,77 @@ document.getElementById("filterClass").value="";
 document.getElementById("filterSection").value="";
 loadStudents();
 }
+  async function loadNotices(){
+const list=document.getElementById("noticeList");
+list.textContent="Loading notices...";
+
+try{
+const snapshot=await getDocs(collection(db,"notices"));
+list.innerHTML="";
+
+if(snapshot.empty){
+list.textContent="No notices found.";
+return;
+}
+
+snapshot.forEach((item)=>{
+const data=item.data();
+const div=document.createElement("div");
+div.className="teacher";
+
+const heading=document.createElement("strong");
+heading.textContent=data.title||"Untitled Notice";
+
+const date=document.createElement("p");
+date.textContent="Date: "+(data.date||"");
+
+const details=document.createElement("p");
+details.textContent=data.details||"";
+
+div.appendChild(heading);
+div.appendChild(date);
+div.appendChild(details);
+list.appendChild(div);
+});
+
+}catch(error){
+list.textContent="Could not load notices: "+error.message;
+}
+}
+
+document.getElementById("noticeForm").addEventListener("submit",async(e)=>{
+e.preventDefault();
+
+if(!adminVerified || !auth.currentUser){
+document.getElementById("noticeMessage").textContent="Admin verification required.";
+return;
+}
+
+const title=document.getElementById("noticeTitle").value.trim();
+const date=document.getElementById("noticeDate").value;
+const details=document.getElementById("noticeDetails").value.trim();
+
+const button=document.getElementById("saveNotice");
+button.disabled=true;
+
+try{
+await addDoc(collection(db,"notices"),{
+title,
+date,
+details,
+createdAt:serverTimestamp()
+});
+
+document.getElementById("noticeMessage").textContent="Notice published successfully!";
+document.getElementById("noticeForm").reset();
+await loadNotices();
+
+}catch(error){
+document.getElementById("noticeMessage").textContent="Error: "+error.message;
+}finally{
+button.disabled=false;
+}
+});
 async function logout(){
 await signOut(auth);
 window.location.href="login.html";
