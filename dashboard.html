@@ -14,9 +14,10 @@ header{background:#123b70;color:white;padding:22px;text-align:center}
 h2{color:#123b70}
 .grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:15px}
 button{background:#123b70;color:white;border:0;padding:12px 18px;border-radius:7px;cursor:pointer;margin:5px}
-button:hover{background:#245a99}
-input,select{width:100%;padding:12px;margin:7px 0;border:1px solid #ccd5e0;border-radius:7px}
-.notice{background:#fff4d6;padding:12px;border-radius:8px;color:#704d00}
+input{width:100%;padding:12px;margin:7px 0;border:1px solid #ccd5e0;border-radius:7px}
+.notice{background:#fff4d6;padding:12px;border-radius:8px}
+#message{padding:10px}
+.teacher{padding:12px;border-bottom:1px solid #ddd}
 </style>
 </head>
 <body>
@@ -30,9 +31,11 @@ input,select{width:100%;padding:12px;margin:7px 0;border:1px solid #ccd5e0;borde
 <div class="container">
 
 <div class="welcome">
-<h2 id="welcome">Welcome Admin</h2>
+<h2 id="welcome">Checking Admin Login...</h2>
 <p>School Management Portal</p>
 </div>
+
+<div id="dashboard" style="display:none">
 
 <div class="grid">
 <div class="card">
@@ -52,51 +55,41 @@ input,select{width:100%;padding:12px;margin:7px 0;border:1px solid #ccd5e0;borde
 <p>School announcements</p>
 <button onclick="showSection('notices')">Manage Notices</button>
 </div>
-
-<div class="card">
-<h2>School Information</h2>
-<p>Academic and school activities</p>
-</div>
 </div>
 
 <div class="card" id="teachers" style="display:none">
 <h2>Teacher Management</h2>
-<div class="notice">यह अभी इंटरफेस है। रिकॉर्ड सेव करने की सुविधा Firebase से जोड़ने के बाद सक्रिय होगी।</div>
-<input placeholder="Teacher Name">
-<input placeholder="Email Address" type="email">
-<input placeholder="Subject">
-<button onclick="alert('Firebase connection के बाद यह सुविधा सक्रिय होगी।')">Add Teacher</button>
+
+<form id="teacherForm">
+<label>Teacher Name</label>
+<input id="teacherName" required placeholder="Enter teacher name">
+
+<label>Email Address</label>
+<input id="teacherEmail" type="email" required placeholder="Enter email">
+
+<label>Subject</label>
+<input id="teacherSubject" required placeholder="Enter subject">
+
+<button type="submit" id="saveTeacher">Save Teacher</button>
+</form>
+
+<p id="message"></p>
+
+<h3>Teacher List</h3>
+<div id="teacherList">Loading...</div>
+
 <button onclick="hideSections()">Close</button>
 </div>
 
 <div class="card" id="students" style="display:none">
 <h2>Student Management</h2>
-<div class="notice">यह अभी इंटरफेस है। रिकॉर्ड सेव करने की सुविधा Firebase से जोड़ने के बाद सक्रिय होगी।</div>
-<input placeholder="Student Name">
-<input placeholder="Admission Number">
-<select>
-<option>Select Class</option>
-<option>Class 1</option>
-<option>Class 2</option>
-<option>Class 3</option>
-<option>Class 4</option>
-<option>Class 5</option>
-<option>Class 6</option>
-<option>Class 7</option>
-<option>Class 8</option>
-<option>Class 9</option>
-<option>Class 10</option>
-<option>Class 11</option>
-<option>Class 12</option>
-</select>
-<button onclick="alert('Firebase connection के बाद यह सुविधा सक्रिय होगी।')">Add Student</button>
+<p>Student Management सुविधा अगले चरण में जोड़ी जाएगी।</p>
 <button onclick="hideSections()">Close</button>
 </div>
 
 <div class="card" id="notices" style="display:none">
 <h2>Notice Management</h2>
-<textarea id="noticeText" placeholder="Write school notice" style="width:100%;height:100px;padding:12px"></textarea>
-<button onclick="alert('Firebase connection के बाद यह सुविधा सक्रिय होगी।')">Publish Notice</button>
+<p>Notice Management सुविधा अगले चरण में जोड़ी जाएगी।</p>
 <button onclick="hideSections()">Close</button>
 </div>
 
@@ -105,10 +98,67 @@ input,select{width:100%;padding:12px;margin:7px 0;border:1px solid #ccd5e0;borde
 </div>
 
 </div>
+</div>
 
-<script>
-document.getElementById("welcome").textContent =
-"Welcome, " + (localStorage.getItem("schoolUser") || "Admin");
+<script type="module">
+import {initializeApp}
+from "https://www.gstatic.com/firebasejs/10.14.1/firebase-app.js";
+
+import {
+getAuth,onAuthStateChanged,signOut
+} from "https://www.gstatic.com/firebasejs/10.14.1/firebase-auth.js";
+
+import {
+getFirestore,doc,getDoc,collection,
+addDoc,getDocs,serverTimestamp
+} from "https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore.js";
+
+const firebaseConfig={
+apiKey:"AIzaSyCxWeZBYDiyjiVYg_o4JPyeL_aVpEdl_Tc",
+authDomain:"natwar-school-rig.firebaseapp.com",
+projectId:"natwar-school-rig",
+storageBucket:"natwar-school-rig.firebasestorage.app",
+messagingSenderId:"297261717831",
+appId:"1:297261717831:web:b055f8beba86fd57ba9462",
+measurementId:"G-TKRG74LLLC"
+};
+
+const app=initializeApp(firebaseConfig);
+const auth=getAuth(app);
+const db=getFirestore(app);
+
+const welcome=document.getElementById("welcome");
+const dashboard=document.getElementById("dashboard");
+const message=document.getElementById("message");
+
+let adminVerified=false;
+
+onAuthStateChanged(auth,async(user)=>{
+if(!user){
+window.location.href="login.html";
+return;
+}
+
+try{
+const userRef=doc(db,"users",user.uid);
+const userSnap=await getDoc(userRef);
+
+if(!userSnap.exists() || userSnap.data().role!=="admin"){
+welcome.textContent="Admin access denied.";
+await signOut(auth);
+window.location.href="login.html";
+return;
+}
+
+adminVerified=true;
+welcome.textContent="Welcome, "+user.email;
+dashboard.style.display="block";
+await loadTeachers();
+
+}catch(error){
+welcome.textContent="Access error: "+error.message;
+}
+});
 
 function showSection(id){
 hideSections();
@@ -122,10 +172,98 @@ document.getElementById(id).style.display="none";
 });
 }
 
-function logout(){
+document.getElementById("teacherForm").addEventListener("submit",async(e)=>{
+e.preventDefault();
+
+if(!adminVerified || !auth.currentUser){
+message.textContent="Admin verification required.";
+return;
+}
+
+const name=document.getElementById("teacherName").value.trim();
+const email=document.getElementById("teacherEmail").value.trim();
+const subject=document.getElementById("teacherSubject").value.trim();
+
+if(!name || !email || !subject){
+message.textContent="Please fill all fields.";
+return;
+}
+
+const saveButton=document.getElementById("saveTeacher");
+saveButton.disabled=true;
+message.textContent="Saving teacher...";
+
+try{
+await addDoc(collection(db,"teachers"),{
+name:name,
+email:email,
+subject:subject,
+createdAt:serverTimestamp()
+});
+
+message.textContent="Teacher record saved successfully!";
+document.getElementById("teacherForm").reset();
+await loadTeachers();
+
+}catch(error){
+message.textContent="Save failed: "+error.message;
+}finally{
+saveButton.disabled=false;
+}
+});
+
+async function loadTeachers(){
+const list=document.getElementById("teacherList");
+list.textContent="Loading teachers...";
+
+try{
+const snapshot=await getDocs(collection(db,"teachers"));
+list.innerHTML="";
+
+if(snapshot.empty){
+list.textContent="No teacher records found.";
+return;
+}
+
+snapshot.forEach((item)=>{
+const data=item.data();
+const div=document.createElement("div");
+div.className="teacher";
+
+const heading=document.createElement("strong");
+heading.textContent=data.name || "Unnamed Teacher";
+
+const details=document.createElement("p");
+details.textContent=(data.email || "")+" | "+(data.subject || "");
+
+div.appendChild(heading);
+div.appendChild(details);
+list.appendChild(div);
+});
+
+}catch(error){
+list.textContent="Could not load teachers: "+error.message;
+}
+}
+
+async function logout(){
+await signOut(auth);
 localStorage.removeItem("schoolUser");
 window.location.href="login.html";
 }
+
+document.querySelectorAll("button[onclick]").forEach(button=>{
+button.onclick=()=>{
+const action=button.getAttribute("onclick");
+if(action==="logout()") logout();
+else if(action.startsWith("showSection(")){
+const id=action.match(/'([^']+)'/)[1];
+showSection(id);
+}else if(action==="hideSections()"){
+hideSections();
+}
+};
+});
 </script>
 
 </body>
