@@ -615,6 +615,13 @@ document.getElementById("noticeMessage").textContent="Error: "+error.message;
 button.disabled=false;
 }
 });
+  function cancelNoticeEdit(){
+editingNoticeId=null;
+document.getElementById("noticeForm").reset();
+document.getElementById("saveNotice").textContent="Publish Notice";
+document.getElementById("cancelNoticeEdit").style.display="none";
+document.getElementById("noticeMessage").textContent="Editing cancelled.";
+}
 async function logout(){
 await signOut(auth);
 window.location.href="login.html";
