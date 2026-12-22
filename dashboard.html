@@ -356,7 +356,67 @@ list.appendChild(div);
 list.textContent="Could not load teachers: "+error.message;
 }
 }
+async function loadStudents(){
+const list=document.getElementById("studentList");
+list.textContent="Loading students...";
 
+try{
+const snapshot=await getDocs(collection(db,"students"));
+list.innerHTML="";
+
+if(snapshot.empty){
+list.textContent="No student records found.";
+return;
+}
+
+snapshot.forEach((item)=>{
+const data=item.data();
+const div=document.createElement("div");
+div.className="teacher";
+
+const heading=document.createElement("strong");
+heading.textContent=data.name||"Unnamed Student";
+
+const details=document.createElement("p");
+details.textContent="Class: "+(data.studentClass||"")+" | Section: "+(data.section||"")+" | Roll: "+(data.rollNumber||"")+" | Parent: "+(data.parentName||"")+" | Mobile: "+(data.mobile||"");
+
+const editButton=document.createElement("button");
+editButton.textContent="Edit";
+editButton.onclick=()=>{
+editingStudentId=item.id;
+document.getElementById("studentName").value=data.name||"";
+document.getElementById("studentClass").value=data.studentClass||"";
+document.getElementById("studentSection").value=data.section||"";
+document.getElementById("studentRoll").value=data.rollNumber||"";
+document.getElementById("parentName").value=data.parentName||"";
+document.getElementById("studentMobile").value=data.mobile||"";
+document.getElementById("saveStudent").textContent="Update Student";
+};
+
+const deleteButton=document.createElement("button");
+deleteButton.textContent="Delete";
+deleteButton.onclick=async()=>{
+if(!adminVerified || !auth.currentUser)return;
+if(!confirm("Delete this student record?"))return;
+try{
+await deleteDoc(doc(db,"students",item.id));
+await loadStudents();
+}catch(error){
+document.getElementById("studentMessage").textContent=error.message;
+}
+};
+
+div.appendChild(heading);
+div.appendChild(details);
+div.appendChild(editButton);
+div.appendChild(deleteButton);
+list.appendChild(div);
+});
+
+}catch(error){
+list.textContent="Could not load students: "+error.message;
+}
+}
 async function logout(){
 await signOut(auth);
 window.location.href="login.html";
