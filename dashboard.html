@@ -14,10 +14,11 @@ header{background:#123b70;color:white;padding:22px;text-align:center}
 h2{color:#123b70}
 .grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:15px}
 button{background:#123b70;color:white;border:0;padding:12px 18px;border-radius:7px;cursor:pointer;margin:5px}
+button:disabled{opacity:.6;cursor:not-allowed}
 input{width:100%;padding:12px;margin:7px 0;border:1px solid #ccd5e0;border-radius:7px}
-.notice{background:#fff4d6;padding:12px;border-radius:8px}
 #message{padding:10px}
 .teacher{padding:12px;border-bottom:1px solid #ddd}
+.delete-btn{background:#b42318}
 </style>
 </head>
 <body>
@@ -29,14 +30,12 @@ input{width:100%;padding:12px;margin:7px 0;border:1px solid #ccd5e0;border-radiu
 </header>
 
 <div class="container">
-
 <div class="welcome">
 <h2 id="welcome">Checking Admin Login...</h2>
 <p>School Management Portal</p>
 </div>
 
 <div id="dashboard" style="display:none">
-
 <div class="grid">
 <div class="card">
 <h2>Teachers</h2>
@@ -71,13 +70,12 @@ input{width:100%;padding:12px;margin:7px 0;border:1px solid #ccd5e0;border-radiu
 <input id="teacherSubject" required placeholder="Enter subject">
 
 <button type="submit" id="saveTeacher">Save Teacher</button>
+<button type="button" id="cancelEdit" style="display:none">Cancel Edit</button>
 </form>
 
 <p id="message"></p>
-
 <h3>Teacher List</h3>
 <div id="teacherList">Loading...</div>
-
 <button onclick="hideSections()">Close</button>
 </div>
 
@@ -96,7 +94,6 @@ input{width:100%;padding:12px;margin:7px 0;border:1px solid #ccd5e0;border-radiu
 <div class="card">
 <button onclick="logout()">Logout</button>
 </div>
-
 </div>
 </div>
 
@@ -110,7 +107,7 @@ getAuth,onAuthStateChanged,signOut
 
 import {
 getFirestore,doc,getDoc,collection,
-addDoc,getDocs,serverTimestamp
+addDoc,getDocs,updateDoc,deleteDoc,serverTimestamp
 } from "https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore.js";
 
 const firebaseConfig={
@@ -132,6 +129,7 @@ const dashboard=document.getElementById("dashboard");
 const message=document.getElementById("message");
 
 let adminVerified=false;
+let editingTeacherId=null;
 
 onAuthStateChanged(auth,async(user)=>{
 if(!user){
@@ -140,8 +138,7 @@ return;
 }
 
 try{
-const userRef=doc(db,"users",user.uid);
-const userSnap=await getDoc(userRef);
+const userSnap=await getDoc(doc(db,"users",user.uid));
 
 if(!userSnap.exists() || userSnap.data().role!=="admin"){
 welcome.textContent="Admin access denied.";
@@ -172,6 +169,16 @@ document.getElementById(id).style.display="none";
 });
 }
 
+function cancelTeacherEdit(){
+editingTeacherId=null;
+document.getElementById("teacherForm").reset();
+document.getElementById("saveTeacher").textContent="Save Teacher";
+document.getElementById("cancelEdit").style.display="none";
+message.textContent="Edit cancelled.";
+}
+
+document.getElementById("cancelEdit").addEventListener("click",cancelTeacherEdit);
+
 document.getElementById("teacherForm").addEventListener("submit",async(e)=>{
 e.preventDefault();
 
@@ -191,22 +198,34 @@ return;
 
 const saveButton=document.getElementById("saveTeacher");
 saveButton.disabled=true;
-message.textContent="Saving teacher...";
+message.textContent="Please wait...";
 
 try{
+if(editingTeacherId){
+await updateDoc(doc(db,"teachers",editingTeacherId),{
+name,email,subject,
+updatedAt:serverTimestamp()
+});
+
+message.textContent="Teacher updated successfully!";
+editingTeacherId=null;
+saveButton.textContent="Save Teacher";
+document.getElementById("cancelEdit").style.display="none";
+
+}else{
 await addDoc(collection(db,"teachers"),{
-name:name,
-email:email,
-subject:subject,
+name,email,subject,
 createdAt:serverTimestamp()
 });
 
-message.textContent="Teacher record saved successfully!";
+message.textContent="Teacher saved successfully!";
+}
+
 document.getElementById("teacherForm").reset();
 await loadTeachers();
 
 }catch(error){
-message.textContent="Save failed: "+error.message;
+message.textContent="Operation failed: "+error.message;
 }finally{
 saveButton.disabled=false;
 }
@@ -231,13 +250,63 @@ const div=document.createElement("div");
 div.className="teacher";
 
 const heading=document.createElement("strong");
-heading.textContent=data.name || "Unnamed Teacher";
+heading.textContent=data.name||"Unnamed Teacher";
 
 const details=document.createElement("p");
-details.textContent=(data.email || "")+" | "+(data.subject || "");
+details.textContent=(data.email||"")+" | "+(data.subject||"");
+
+const editButton=document.createElement("button");
+editButton.textContent="Edit";
+editButton.addEventListener("click",()=>{
+editingTeacherId=item.id;
+
+document.getElementById("teacherName").value=data.name||"";
+document.getElementById("teacherEmail").value=data.email||"";
+document.getElementById("teacherSubject").value=data.subject||"";
+
+document.getElementById("saveTeacher").textContent="Update Teacher";
+document.getElementById("cancelEdit").style.display="inline-block";
+message.textContent="Editing: "+(data.name||"Teacher");
+
+document.getElementById("teacherForm").scrollIntoView({behavior:"smooth"});
+});
+
+const deleteButton=document.createElement("button");
+deleteButton.textContent="Delete";
+deleteButton.className="delete-btn";
+
+deleteButton.addEventListener("click",async()=>{
+if(!adminVerified || !auth.currentUser){
+message.textContent="Admin verification required.";
+return;
+}
+
+if(!confirm("Are you sure you want to delete "+(data.name||"this teacher")+"?")){
+return;
+}
+
+deleteButton.disabled=true;
+
+try{
+await deleteDoc(doc(db,"teachers",item.id));
+message.textContent="Teacher deleted successfully!";
+
+if(editingTeacherId===item.id){
+cancelTeacherEdit();
+}
+
+await loadTeachers();
+
+}catch(error){
+message.textContent="Delete failed: "+error.message;
+deleteButton.disabled=false;
+}
+});
 
 div.appendChild(heading);
 div.appendChild(details);
+div.appendChild(editButton);
+div.appendChild(deleteButton);
 list.appendChild(div);
 });
 
@@ -248,13 +317,13 @@ list.textContent="Could not load teachers: "+error.message;
 
 async function logout(){
 await signOut(auth);
-localStorage.removeItem("schoolUser");
 window.location.href="login.html";
 }
 
 document.querySelectorAll("button[onclick]").forEach(button=>{
 button.onclick=()=>{
 const action=button.getAttribute("onclick");
+
 if(action==="logout()") logout();
 else if(action.startsWith("showSection(")){
 const id=action.match(/'([^']+)'/)[1];
@@ -265,6 +334,5 @@ hideSections();
 };
 });
 </script>
-
 </body>
 </html>
