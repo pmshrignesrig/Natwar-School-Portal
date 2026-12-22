@@ -412,6 +412,9 @@ return (
 (data.section||"").toLowerCase().includes(sectionTerm)
 );
   });
+  document.getElementById("studentCount").textContent=
+"Showing Students: "+filteredStudents.length+
+" | Total Students: "+snapshot.size;
   if(filteredStudents.length===0){
 list.textContent="No matching students found.";
 return;
