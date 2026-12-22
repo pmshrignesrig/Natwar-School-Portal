@@ -130,7 +130,7 @@ const message=document.getElementById("message");
 
 let adminVerified=false;
 let editingTeacherId=null;
-
+let editingStudentId=null;
 onAuthStateChanged(auth,async(user)=>{
 if(!user){
 window.location.href="login.html";
@@ -151,7 +151,7 @@ adminVerified=true;
 welcome.textContent="Welcome, "+user.email;
 dashboard.style.display="block";
 await loadTeachers();
-
+await loadStudents();
 }catch(error){
 welcome.textContent="Access error: "+error.message;
 }
@@ -230,7 +230,49 @@ message.textContent="Operation failed: "+error.message;
 saveButton.disabled=false;
 }
 });
+document.getElementById("studentForm").addEventListener("submit",async(e)=>{
+e.preventDefault();
 
+if(!adminVerified || !auth.currentUser){
+document.getElementById("studentMessage").textContent="Admin verification required.";
+return;
+}
+
+const student={
+name:document.getElementById("studentName").value.trim(),
+studentClass:document.getElementById("studentClass").value.trim(),
+section:document.getElementById("studentSection").value.trim(),
+rollNumber:document.getElementById("studentRoll").value.trim(),
+parentName:document.getElementById("parentName").value.trim(),
+mobile:document.getElementById("studentMobile").value.trim()
+};
+
+const btn=document.getElementById("saveStudent");
+btn.disabled=true;
+
+try{
+if(editingStudentId){
+await updateDoc(doc(db,"students",editingStudentId),student);
+document.getElementById("studentMessage").textContent="Student updated successfully!";
+editingStudentId=null;
+btn.textContent="Save Student";
+}else{
+await addDoc(collection(db,"students"),{
+...student,
+createdAt:serverTimestamp()
+});
+document.getElementById("studentMessage").textContent="Student saved successfully!";
+}
+
+document.getElementById("studentForm").reset();
+await loadStudents();
+
+}catch(error){
+document.getElementById("studentMessage").textContent="Error: "+error.message;
+}finally{
+btn.disabled=false;
+}
+});
 async function loadTeachers(){
 const list=document.getElementById("teacherList");
 list.textContent="Loading teachers...";
