@@ -523,9 +523,38 @@ date.textContent="Date: "+(data.date||"");
 const details=document.createElement("p");
 details.textContent=data.details||"";
 
+const editButton=document.createElement("button");
+editButton.textContent="Edit";
+
+editButton.onclick=()=>{
+document.getElementById("noticeTitle").value=data.title||"";
+document.getElementById("noticeDate").value=data.date||"";
+document.getElementById("noticeDetails").value=data.details||"";
+document.getElementById("noticeMessage").textContent="Editing notice: "+item.id;
+};
+
+const deleteButton=document.createElement("button");
+deleteButton.textContent="Delete";
+deleteButton.className="delete-btn";
+
+deleteButton.onclick=async()=>{
+if(!adminVerified || !auth.currentUser)return;
+if(!confirm("Delete this notice?"))return;
+
+try{
+await deleteDoc(doc(db,"notices",item.id));
+await loadNotices();
+document.getElementById("noticeMessage").textContent="Notice deleted successfully!";
+}catch(error){
+document.getElementById("noticeMessage").textContent=error.message;
+}
+};
+
 div.appendChild(heading);
 div.appendChild(date);
 div.appendChild(details);
+div.appendChild(editButton);
+div.appendChild(deleteButton);
 list.appendChild(div);
 });
 
