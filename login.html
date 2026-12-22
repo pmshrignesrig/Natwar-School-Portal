@@ -1,0 +1,79 @@
+
+<!DOCTYPE html>
+<html lang="hi">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>School Login - PM SHRI Natwar School</title>
+<style>
+body{font-family:Arial;background:#eef4fb;margin:0;padding:25px;display:flex;justify-content:center;align-items:center;min-height:90vh}
+.card{background:white;padding:25px;border-radius:15px;width:100%;max-width:400px;box-shadow:0 4px 20px #0002}
+h2{text-align:center;color:#123b70}
+input{width:100%;padding:13px;margin:9px 0;box-sizing:border-box;border:1px solid #bbb;border-radius:7px}
+button{width:100%;padding:13px;margin-top:12px;background:#1769aa;color:white;border:0;border-radius:7px;font-size:16px}
+.google{background:#fff;color:#222;border:1px solid #aaa}
+p{text-align:center;color:#1769aa}
+#msg{color:#333;font-size:14px}
+</style>
+</head>
+<body>
+<div class="card">
+<h2>PM SHRI Government Natwar English School</h2>
+<p>Raigarh, Chhattisgarh</p>
+<h3>Student / Teacher Login</h3>
+<input id="name" placeholder="पूरा नाम (Signup के लिए)">
+<input id="email" type="email" placeholder="Email">
+<input id="password" type="password" placeholder="Password (कम से कम 6 अक्षर)">
+<button id="signup">Create Account</button>
+<button id="login">Login</button>
+<button class="google" id="google">Login with Google</button>
+<button id="reset">Forgot Password</button>
+<p id="msg"></p>
+</div>
+<script type="module">
+import {initializeApp} from "https://www.gstatic.com/firebasejs/10.14.1/firebase-app.js";
+import {getAuth,createUserWithEmailAndPassword,signInWithEmailAndPassword,GoogleAuthProvider,signInWithPopup,sendPasswordResetEmail,updateProfile} from "https://www.gstatic.com/firebasejs/10.14.1/firebase-auth.js";
+
+const firebaseConfig={
+apiKey:"AIzaSyCxWeZBYDiyjiVYg_o4JPyeL_aVpEdl_Tc",
+authDomain:"natwar-school-rig.firebaseapp.com",
+projectId:"natwar-school-rig",
+storageBucket:"natwar-school-rig.firebasestorage.app",
+messagingSenderId:"297261717831",
+appId:"1:297261717831:web:b055f8beba86fd57ba9462",
+measurementId:"G-TKRG74LLLC"
+};
+const app=initializeApp(firebaseConfig);
+const auth=getAuth(app);
+const provider=new GoogleAuthProvider();
+const $=id=>document.getElementById(id);
+const message=t=>$("msg").textContent=t;
+
+$("signup").onclick=async()=>{
+try{
+const user=await createUserWithEmailAndPassword(auth,$("email").value.trim(),$("password").value);
+if($("name").value.trim()) await updateProfile(user.user,{displayName:$("name").value.trim()});
+message("Account successfully created!");
+}catch(e){message(e.message)}
+};
+$("login").onclick=async()=>{
+try{
+const user=await signInWithEmailAndPassword(auth,$("email").value.trim(),$("password").value);
+message("Login successful: "+user.user.email);
+}catch(e){message(e.message)}
+};
+$("google").onclick=async()=>{
+try{
+const user=await signInWithPopup(auth,provider);
+message("Google Login successful: "+user.user.email);
+}catch(e){message(e.message)}
+};
+$("reset").onclick=async()=>{
+try{
+await sendPasswordResetEmail(auth,$("email").value.trim());
+message("Password reset email sent.");
+}catch(e){message(e.message)}
+};
+</script>
+</body>
+</html>
