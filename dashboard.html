@@ -532,6 +532,8 @@ document.getElementById("noticeTitle").value=data.title||"";
 document.getElementById("noticeDate").value=data.date||"";
 document.getElementById("noticeDetails").value=data.details||"";
 document.getElementById("noticeMessage").textContent="Editing notice: "+item.id;
+  editingNoticeId=item.id;
+document.getElementById("saveNotice").textContent="Update Notice";
 };
 
 const deleteButton=document.createElement("button");
