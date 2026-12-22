@@ -468,6 +468,12 @@ list.appendChild(div);
 list.textContent="Could not load students: "+error.message;
 }
 }
+  function clearStudentFilters(){
+document.getElementById("searchStudent").value="";
+document.getElementById("filterClass").value="";
+document.getElementById("filterSection").value="";
+loadStudents();
+}
 async function logout(){
 await signOut(auth);
 window.location.href="login.html";
